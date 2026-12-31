@@ -1,3 +1,11 @@
+const requireSecret = (name: string): string => {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`${name} is not set`);
+  }
+  return value;
+};
+
 export default () => ({
   port: parseInt(process.env.PORT ?? '3000', 10),
   baseUrl: process.env.JOYPAY_BASE_URL || 'http://localhost:3000',
@@ -12,7 +20,7 @@ export default () => ({
     toleranceSeconds: parseInt(process.env.HMAC_TOLERANCE_SECONDS ?? '300', 10),
   },
   jwt: {
-    secret: process.env.JWT_SECRET || 'super-secret-jwt-key',
+    secret: requireSecret('JWT_SECRET'),
     expiration: process.env.JWT_EXPIRATION || '1d',
   },
   payment: {

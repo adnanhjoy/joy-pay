@@ -14,7 +14,7 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
       inject: [ConfigService],
       useFactory: (configService: ConfigService): JwtModuleOptions => ({
         secret:
-          configService.get<string>('jwt.secret') || 'super-secret-jwt-key',
+          configService.getOrThrow<string>('jwt.secret'),
         signOptions: {
           // ensure expiresIn matches JwtModuleOptions typing
           // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment

@@ -365,11 +365,24 @@ export class PaymentService {
 
     const finalStatus = success ? 'SUCCESS' : 'FAILED';
 
-    await this.transactionService.updateTransactionStatus(
-      transaction.id,
-      finalStatus,
-      providerTransactionId,
-    );
+    // Claim the change atomically: a finished payment is never downgraded and
+    // a repeated callback does not notify the merchant twice.
+    const claimed = await this.prisma.transaction.updateMany({
+      where: {
+        id: transaction.id,
+        status: {
+          in: success
+            ? ['INITIATED', 'PENDING', 'FAILED', 'CANCELLED']
+            : ['INITIATED', 'PENDING'],
+        },
+      },
+      data: { status: finalStatus },
+    });
+
+    if (claimed.count === 0) {
+      this.logger.log(`Ignored repeated callback for ${provider}:${providerTransactionId}`);
+      return;
+    }
 
     await this.prisma.paymentSession.update({
       where: { id: transaction.sessionId },

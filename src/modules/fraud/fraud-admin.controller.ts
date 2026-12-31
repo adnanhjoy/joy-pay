@@ -13,10 +13,11 @@ import {
 import { FraudService } from './fraud.service.js';
 import { ApiTags, ApiOperation, ApiSecurity } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
+import { MerchantOwnerGuard } from '../../common/guards/merchant-owner.guard.js';
 
 @ApiTags('fraud-admin')
 @Controller('merchant/:merchantId/fraud-rules')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), MerchantOwnerGuard)
 @ApiSecurity('JWT-auth')
 export class FraudAdminController {
   constructor(private readonly fraudService: FraudService) {}
@@ -72,7 +73,10 @@ export class FraudAdminController {
 
   @Get('check/:transactionId')
   @ApiOperation({ summary: 'Get fraud check result for a transaction' })
-  async getFraudCheck(@Param('transactionId') transactionId: string) {
-    return this.fraudService.getFraudCheck(transactionId);
+  async getFraudCheck(
+    @Param('merchantId') merchantId: string,
+    @Param('transactionId') transactionId: string,
+  ) {
+    return this.fraudService.getFraudCheck(merchantId, transactionId);
   }
 }

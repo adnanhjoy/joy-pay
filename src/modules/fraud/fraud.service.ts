@@ -96,9 +96,9 @@ export class FraudService {
     return this.prisma.fraudRule.delete({ where: { id: ruleId } });
   }
 
-  async getFraudCheck(transactionId: string) {
-    return this.prisma.fraudCheck.findUnique({
-      where: { transactionId },
+  async getFraudCheck(merchantId: string, transactionId: string) {
+    return this.prisma.fraudCheck.findFirst({
+      where: { transactionId, transaction: { merchantId } },
     });
   }
 }
