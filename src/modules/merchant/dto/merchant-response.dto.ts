@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-export class MerchantResponseDto {
+export class MerchantProfileDto {
   @ApiProperty()
   id: string;
 
@@ -13,9 +13,6 @@ export class MerchantResponseDto {
   @ApiProperty()
   apiKey: string;
 
-  @ApiProperty()
-  secretKey: string;
-
   @ApiProperty({ required: false })
   webhookUrl?: string;
 
@@ -24,6 +21,12 @@ export class MerchantResponseDto {
 
   @ApiProperty()
   createdAt: Date;
+}
+
+/** Returned once, when the merchant is created. */
+export class MerchantResponseDto extends MerchantProfileDto {
+  @ApiProperty()
+  secretKey: string;
 }
 
 export class MerchantCredentialsDto {

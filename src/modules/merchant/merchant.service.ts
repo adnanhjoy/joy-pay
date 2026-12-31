@@ -6,7 +6,10 @@ import {
 import { PrismaService } from '../../database/prisma.service.js';
 import { CreateMerchantDto } from './dto/create-merchant.dto.js';
 import { HmacUtil } from '../../common/utils/hmac.util.js';
-import { MerchantResponseDto } from './dto/merchant-response.dto.js';
+import {
+  MerchantProfileDto,
+  MerchantResponseDto,
+} from './dto/merchant-response.dto.js';
 
 @Injectable()
 export class MerchantService {
@@ -53,7 +56,7 @@ export class MerchantService {
   /**
    * Get merchant by ID
    */
-  async getMerchantById(id: string): Promise<MerchantResponseDto> {
+  async getMerchantById(id: string): Promise<MerchantProfileDto> {
     const merchant = await this.prisma.merchant.findUnique({
       where: { id },
     });
@@ -67,7 +70,6 @@ export class MerchantService {
       name: merchant.name,
       email: merchant.email,
       apiKey: merchant.apiKey,
-      secretKey: merchant.secretKey,
       webhookUrl: merchant.webhookUrl || undefined,
       isActive: merchant.isActive,
       createdAt: merchant.createdAt,
@@ -89,7 +91,7 @@ export class MerchantService {
   async updateWebhookUrl(
     merchantId: string,
     webhookUrl: string,
-  ): Promise<MerchantResponseDto> {
+  ): Promise<MerchantProfileDto> {
     const merchant = await this.prisma.merchant.update({
       where: { id: merchantId },
       data: { webhookUrl },
@@ -100,7 +102,6 @@ export class MerchantService {
       name: merchant.name,
       email: merchant.email,
       apiKey: merchant.apiKey,
-      secretKey: merchant.secretKey,
       webhookUrl: merchant.webhookUrl || undefined,
       isActive: merchant.isActive,
       createdAt: merchant.createdAt,

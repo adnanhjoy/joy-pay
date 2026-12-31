@@ -6,11 +6,22 @@ import {
   Body,
   HttpCode,
   HttpStatus,
+  UseGuards,
 } from '@nestjs/common';
 import { MerchantService } from './merchant.service.js';
 import { CreateMerchantDto } from './dto/create-merchant.dto.js';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { MerchantResponseDto } from './dto/merchant-response.dto.js';
+import {
+  ApiBearerAuth,
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+} from '@nestjs/swagger';
+import { AuthGuard } from '@nestjs/passport';
+import {
+  MerchantProfileDto,
+  MerchantResponseDto,
+} from './dto/merchant-response.dto.js';
+import { MerchantOwnerGuard } from '../../common/guards/merchant-owner.guard.js';
 
 @ApiTags('merchant')
 @Controller('merchant')
@@ -27,8 +38,10 @@ export class MerchantController {
   }
 
   @Get(':id')
+  @UseGuards(AuthGuard('jwt'), MerchantOwnerGuard)
+  @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Get merchant by ID' })
-  @ApiResponse({ status: 200, type: MerchantResponseDto })
+  @ApiResponse({ status: 200, type: MerchantProfileDto })
   @ApiResponse({ status: 404, description: 'Merchant not found' })
   async getMerchant(@Param('id') id: string) {
     return this.merchantService.getMerchantById(id);

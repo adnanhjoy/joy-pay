@@ -43,6 +43,13 @@ export class ProviderCallbackController {
       }
     }
 
+    // The callback body is not proof of the outcome, so ask bKash.
+    const payment = await this.bkashProvider.queryPayment(paymentID);
+    if (payment.success) {
+      await this.paymentService.completeProviderPayment('bkash', paymentID, true);
+      return res.redirect(`/payment/success?ref=${paymentID}`);
+    }
+
     if (status === 'cancel') {
       await this.paymentService.completeProviderPayment('bkash', paymentID, false);
       return res.redirect('/payment/cancelled');
@@ -63,12 +70,11 @@ export class ProviderCallbackController {
 
     this.logger.log(`Nagad callback: ref=${payment_ref_id}, status=${status}`);
 
-    if (status === 'Success') {
-      const result = await this.nagadProvider.verifyPayment(payment_ref_id);
-      if (result.success) {
-        await this.paymentService.completeProviderPayment('nagad', payment_ref_id, true);
-        return res.redirect(`/payment/success?ref=${payment_ref_id}`);
-      }
+    // The callback body is not proof of the outcome, so ask Nagad.
+    const result = await this.nagadProvider.verifyPayment(payment_ref_id);
+    if (result.success) {
+      await this.paymentService.completeProviderPayment('nagad', payment_ref_id, true);
+      return res.redirect(`/payment/success?ref=${payment_ref_id}`);
     }
 
     await this.paymentService.completeProviderPayment('nagad', payment_ref_id, false);

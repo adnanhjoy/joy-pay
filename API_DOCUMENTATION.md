@@ -306,7 +306,8 @@ curl -X POST http://localhost:3000/api/v1/merchant/create \
 ### Get Merchant
 
 ```bash
-curl -X GET http://localhost:3000/api/v1/merchant/{merchant_id}
+curl -X GET http://localhost:3000/api/v1/merchant/{merchant_id} \
+  -H "Authorization: Bearer {merchant_jwt}"
 ```
 
 **Response (200 OK):**
@@ -316,12 +317,13 @@ curl -X GET http://localhost:3000/api/v1/merchant/{merchant_id}
   "name": "Your Company Ltd",
   "email": "contact@yourcompany.com",
   "apiKey": "pk_live_abc123...",
-  "secretKey": "sk_live_xyz789...",
   "webhookUrl": "https://yourcompany.com/webhook",
   "isActive": true,
   "createdAt": "2024-01-01T00:00:00.000Z"
 }
 ```
+
+The secret key is only returned once, when the merchant is created.
 
 ---
 

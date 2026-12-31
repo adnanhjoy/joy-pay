@@ -19,7 +19,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
       secretOrKey:
-        configService.get<string>('jwt.secret') || 'super-secret-jwt-key',
+        configService.getOrThrow<string>('jwt.secret'),
     });
   }
 
